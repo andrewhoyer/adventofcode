@@ -1,27 +1,23 @@
-import requests
+import urllib.request
+import json
 from datetime import datetime, timezone
 
-year            = "" # Event year, ie. 2024
-leaderboard_id  = "" # Leaderboard ID. Likely a 7-digit number found in leaderboard URLs.
+year            = 2025 # Event year
+leaderboard_id  = 0000000 # Leaderboard ID. Likely a 7-digit number found in leaderboard URLs.
 cookie          = "" # The Cookie session ID. 
 
-url = "https://adventofcode.com/" + year + "/leaderboard/private/view/" + leaderboard_id + ".json"
+url = "https://adventofcode.com/" + str(year) + "/leaderboard/private/view/" + str(leaderboard_id) + ".json"
 
-# Set the session cookie.
-cookies = {
-    'session': cookie
-}
-
-session = requests.Session()
-session.cookies.update(cookies)
+req = urllib.request.Request(url)
+req.add_header('Cookie', 'session=' + cookie)
 
 try:
     
-    response = session.get(url)
+    response = urllib.request.urlopen(req, None, None)
 
-    if response.status_code == 200:
+    if response.status == 200:
         
-        data = response.json()
+        data = json.loads(response.read().decode('utf-8'))
 
         members = []
 
@@ -33,17 +29,17 @@ try:
             member = {'name': data['members'][key]['name'], 'score': data['members'][key]['local_score'], 'stars': data['members'][key]['stars']}
             
             time_string = ""
-            for day in range(1, 26):
+            for day in range(1, 13): # Use 26 for years 2024 and earlier
 
-                dt = datetime(2024, 12, day, 5, 0, 0, tzinfo=timezone.utc)
+                dt = datetime(year, 12, day, 5, 0, 0, tzinfo=timezone.utc)
                 
                 if str(day) in data['members'][key]['completion_day_level']:
                     if "1" in data['members'][key]['completion_day_level'][str(day)]:
-                        time_string += "," + str(round((data['members'][key]['completion_day_level'][str(day)]["1"]['get_star_ts'] - dt.timestamp()) / 60.0, 1))
+                        time_string += "," + str(round((data['members'][key]['completion_day_level'][str(day)]["1"]['get_star_ts'] - dt.timestamp()) / 60.0, 2))
                     else:
                         time_string += ",n/a"
                     if "2" in data['members'][key]['completion_day_level'][str(day)]:
-                        time_string += "," + str(round((data['members'][key]['completion_day_level'][str(day)]["2"]['get_star_ts'] - dt.timestamp()) / 60.0, 1))
+                        time_string += "," + str(round((data['members'][key]['completion_day_level'][str(day)]["2"]['get_star_ts'] - dt.timestamp()) / 60.0, 2))
                     else:
                         time_string += ","
                 else:
@@ -68,7 +64,7 @@ try:
         output = "Name,Score,Stars"
 
         # Create
-        for day in range(1, 26):                
+        for day in range(1, 13): # Use 26 for years 2024 and earlier
             output += ",D" + str(day) + "P1," + "D" + str(day) + "P2"
         
         output += "\n"
@@ -83,8 +79,6 @@ try:
         # Handle an unsuccessful request code
         print(f"Request failed.")
 
-except requests.RequestException as e:
+except urllib.error.URLError as e:
     # This block handles network errors or server issues
     print(f"An error occurred: {e}")
-
-session.close()
