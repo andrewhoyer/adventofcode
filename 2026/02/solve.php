@@ -19,7 +19,7 @@ echo "Solution for Part 1: " . $distance . "\n";
 /* The idea here that starting on 'r', the furthest one could travel is to
 the next 'r', and once that runs out, it's 'v', then 'b', and so on. So 
 count them up and create a new instruction string with characters ordered
-in this way. */
+in this way. Clever? Maybe. Works? Yes. */
 
 $counts = array_count_values($instructions);
 
@@ -30,8 +30,6 @@ if (array_key_exists('b', $counts)) { $new_instructions .= str_repeat('b', $coun
 if (array_key_exists('g', $counts)) { $new_instructions .= str_repeat('g', $counts['g']); }
 if (array_key_exists('y', $counts)) { $new_instructions .= str_repeat('y', $counts['y']); }
 if (array_key_exists('o', $counts)) { $new_instructions .= str_repeat('o', $counts['o']); }
-
-
 
 $instructions	= str_split($new_instructions);   
 $distance		= calculate_distance($instructions);
