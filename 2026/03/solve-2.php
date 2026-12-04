@@ -30,7 +30,7 @@ for ($y1 = 0; $y1 < count($lines) - 1; $y1++) {
 
 			// Start a new grid search on the same line and onwards.
 			for ($y2 = $y1; $y2 < count($lines); $y2++) {
-				for ($x2 = 0; $x2 < count(str_split($lines[0])); $x2++) {
+				for ($x2 = $x1; $x2 < count(str_split($lines[0])); $x2++) {
 
 					// Skip if the second 'x' is not in front of the first
 					// because we are looking for them in a clockwise pattern.
@@ -53,6 +53,12 @@ for ($y1 = 0; $y1 < count($lines) - 1; $y1++) {
 
 						$diff_x = $x2 - $x1;
 						$diff_y = $y2 - $y1;
+
+						// If the third or fourth corners are out of bounds, move to the next line.
+						if ($y2 + $diff_x > count($lines) - 1 || $x1 - $diff_y < 0) {
+							break;
+						}
+
 
 						// Third point clockwise.
 						$x3 = $x2 - $diff_y;	
